@@ -1,0 +1,1356 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model academic_maps {
+  id           BigInt     @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id BigInt     @db.UnsignedBigInt
+  seshon_id    BigInt     @db.UnsignedBigInt
+  shift_id     BigInt     @db.UnsignedBigInt
+  room_id      BigInt     @db.UnsignedBigInt
+  group_id     BigInt?    @db.UnsignedBigInt
+  section_id   BigInt     @db.UnsignedBigInt
+  created_at   DateTime   @default(now()) @db.Timestamp(0)
+  updated_at   DateTime   @default(now()) @db.Timestamp(0)
+  groups       groups?    @relation(fields: [group_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "academic_maps_group_id_foreign")
+  institutes   institutes @relation(fields: [institute_id], references: [id], onUpdate: Restrict, map: "academic_maps_institute_id_foreign")
+  rooms        rooms      @relation(fields: [room_id], references: [id], onUpdate: Restrict, map: "academic_maps_room_id_foreign")
+  sections     sections   @relation(fields: [section_id], references: [id], onUpdate: Restrict, map: "academic_maps_section_id_foreign")
+  seshons      seshons    @relation(fields: [seshon_id], references: [id], onUpdate: Restrict, map: "academic_maps_seshon_id_foreign")
+  shifts       shifts     @relation(fields: [shift_id], references: [id], onUpdate: Restrict, map: "academic_maps_shift_id_foreign")
+
+  @@index([group_id], map: "academic_maps_group_id_foreign")
+  @@index([institute_id], map: "academic_maps_institute_id_foreign")
+  @@index([room_id], map: "academic_maps_room_id_foreign")
+  @@index([section_id], map: "academic_maps_section_id_foreign")
+  @@index([seshon_id], map: "academic_maps_seshon_id_foreign")
+  @@index([shift_id], map: "academic_maps_shift_id_foreign")
+}
+
+model addresses {
+  id           BigInt     @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id BigInt     @db.UnsignedBigInt
+  owner_type   String     @db.VarChar(255)
+  owner_id     BigInt     @db.UnsignedBigInt
+  address_type String     @db.VarChar(255)
+  village      String     @db.VarChar(255)
+  ward         String?    @db.VarChar(255)
+  post         String?    @db.VarChar(255)
+  union        String     @db.VarChar(255)
+  upazila      String     @db.VarChar(255)
+  district     String     @db.VarChar(255)
+  division     String     @db.VarChar(255)
+  post_code    String?    @db.VarChar(255)
+  is_same      Boolean    @default(false)
+  created_at   DateTime   @default(now()) @db.Timestamp(0)
+  updated_at   DateTime   @default(now()) @db.Timestamp(0)
+  institutes   institutes @relation(fields: [institute_id], references: [id], onUpdate: Restrict, map: "addresses_institute_id_foreign")
+
+  @@index([institute_id], map: "addresses_institute_id_foreign")
+  @@index([owner_type, owner_id], map: "addresses_owner_type_owner_id_index")
+}
+
+model admissions {
+  id           BigInt     @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id BigInt     @db.UnsignedBigInt
+  student_id   BigInt     @db.UnsignedBigInt
+  seshon_id    BigInt     @db.UnsignedBigInt
+  shift_id     BigInt     @db.UnsignedBigInt
+  room_id      BigInt     @db.UnsignedBigInt
+  group_id     BigInt     @db.UnsignedBigInt
+  section_id   BigInt     @db.UnsignedBigInt
+  roll         Int
+  board_reg    Int?
+  board_roll   Int?
+  date         DateTime   @db.Date
+  verify_token String?    @unique(map: "admissions_verify_token_unique") @db.VarChar(255)
+  photo        String?    @db.VarChar(255)
+  active       Int        @default(1) @db.TinyInt
+  created_at   DateTime   @default(now()) @db.Timestamp(0)
+  updated_at   DateTime   @default(now()) @db.Timestamp(0)
+  groups       groups     @relation(fields: [group_id], references: [id], onUpdate: Restrict, map: "admissions_group_id_foreign")
+  institutes   institutes @relation(fields: [institute_id], references: [id], onUpdate: Restrict, map: "admissions_institute_id_foreign")
+  rooms        rooms      @relation(fields: [room_id], references: [id], onUpdate: Restrict, map: "admissions_room_id_foreign")
+  sections     sections   @relation(fields: [section_id], references: [id], onUpdate: Restrict, map: "admissions_section_id_foreign")
+  seshons      seshons    @relation(fields: [seshon_id], references: [id], onUpdate: Restrict, map: "admissions_seshon_id_foreign")
+  shifts       shifts     @relation(fields: [shift_id], references: [id], onUpdate: Restrict, map: "admissions_shift_id_foreign")
+  students     students   @relation(fields: [student_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "admissions_student_id_foreign")
+  payments     payments[]
+  results      results[]
+
+  @@unique([institute_id, seshon_id, student_id, shift_id, room_id], map: "unique_admission")
+  @@index([group_id], map: "admissions_group_id_foreign")
+  @@index([room_id], map: "admissions_room_id_foreign")
+  @@index([section_id], map: "admissions_section_id_foreign")
+  @@index([seshon_id], map: "admissions_seshon_id_foreign")
+  @@index([shift_id], map: "admissions_shift_id_foreign")
+  @@index([student_id], map: "admissions_student_id_foreign")
+}
+
+model api_keys {
+  id           BigInt     @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id BigInt     @db.UnsignedBigInt
+  key_name     String     @db.VarChar(255)
+  api_key      String?    @unique(map: "api_keys_api_key_unique") @db.VarChar(255)
+  scope        String     @default("read") @db.VarChar(255)
+  is_active    Boolean    @default(true)
+  last_used_at DateTime?  @db.Timestamp(0)
+  created_at   DateTime   @default(now()) @db.Timestamp(0)
+  updated_at   DateTime   @default(now()) @db.Timestamp(0)
+  institutes   institutes @relation(fields: [institute_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "api_keys_institute_id_foreign")
+
+  @@index([institute_id], map: "api_keys_institute_id_foreign")
+}
+
+model attendances {
+  id           BigInt             @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id BigInt             @db.UnsignedBigInt
+  student_idn  BigInt
+  student_id   BigInt             @db.UnsignedBigInt
+  admission_id Int
+  date         DateTime           @db.Date
+  check_in     DateTime?          @db.Time(0)
+  check_out    DateTime?          @db.Time(0)
+  status       attendances_status
+  entry_type   String             @default("manual") @db.VarChar(255)
+  machine_id   String?            @db.VarChar(255)
+  created_at   DateTime           @default(now()) @db.Timestamp(0)
+  updated_at   DateTime           @default(now()) @db.Timestamp(0)
+  institutes   institutes         @relation(fields: [institute_id], references: [id], onUpdate: Restrict, map: "attendances_institute_id_foreign")
+  students     students           @relation(fields: [student_id], references: [id], onUpdate: Restrict, map: "attendances_student_id_foreign")
+
+  @@index([institute_id], map: "attendances_institute_id_foreign")
+  @@index([student_id], map: "attendances_student_id_foreign")
+}
+
+model blood_groups {
+  id         BigInt     @id @default(autoincrement()) @db.UnsignedBigInt
+  name       String     @db.VarChar(255)
+  created_at DateTime   @default(now()) @db.Timestamp(0)
+  updated_at DateTime   @default(now()) @db.Timestamp(0)
+  students   students[]
+  teachers   teachers[]
+}
+
+model cache {
+  key        String @id @db.VarChar(255)
+  value      String @db.MediumText
+  expiration Int
+}
+
+model cache_locks {
+  key        String @id @db.VarChar(255)
+  owner      String @db.VarChar(255)
+  expiration Int
+}
+
+model chats {
+  id              BigInt        @id @default(autoincrement()) @db.UnsignedBigInt
+  conversation_id BigInt        @db.UnsignedBigInt
+  user_id         BigInt        @db.UnsignedBigInt
+  message         String        @db.Text
+  status          chats_status  @default(sending)
+  created_at      DateTime      @default(now()) @db.Timestamp(0)
+  updated_at      DateTime      @default(now()) @db.Timestamp(0)
+  conversations   conversations @relation(fields: [conversation_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "chats_conversation_id_foreign")
+  users           users         @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "chats_user_id_foreign")
+
+  @@index([conversation_id], map: "chats_conversation_id_foreign")
+  @@index([user_id], map: "chats_user_id_foreign")
+}
+
+model chrome_extension_auto_fill_mappings {
+  id           BigInt      @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id      BigInt?     @db.UnsignedBigInt
+  institute_id BigInt?     @db.UnsignedBigInt
+  full_url     String      @db.VarChar(255)
+  field_map    String      @db.LongText
+  created_at   DateTime    @default(now()) @db.Timestamp(0)
+  updated_at   DateTime    @default(now()) @db.Timestamp(0)
+  institutes   institutes? @relation(fields: [institute_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "chrome_extension_auto_fill_mappings_institute_id_foreign")
+  users        users?      @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "chrome_extension_auto_fill_mappings_user_id_foreign")
+
+  @@index([institute_id], map: "chrome_extension_auto_fill_mappings_institute_id_foreign")
+  @@index([user_id], map: "chrome_extension_auto_fill_mappings_user_id_foreign")
+}
+
+model conversations {
+  id                                     BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  sender_id                              BigInt    @db.UnsignedBigInt
+  receiver_id                            BigInt    @db.UnsignedBigInt
+  last_message_at                        DateTime? @db.Timestamp(0)
+  created_at                             DateTime  @default(now()) @db.Timestamp(0)
+  updated_at                             DateTime  @default(now()) @db.Timestamp(0)
+  chats                                  chats[]
+  users_conversations_receiver_idTousers users     @relation("conversations_receiver_idTousers", fields: [receiver_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "conversations_receiver_id_foreign")
+  users_conversations_sender_idTousers   users     @relation("conversations_sender_idTousers", fields: [sender_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "conversations_sender_id_foreign")
+
+  @@index([receiver_id], map: "conversations_receiver_id_foreign")
+  @@index([sender_id], map: "conversations_sender_id_foreign")
+}
+
+model districts {
+  id          BigInt     @id @default(autoincrement()) @db.UnsignedBigInt
+  division_id BigInt     @db.UnsignedBigInt
+  name        String     @db.VarChar(255)
+  bn_name     String     @db.VarChar(255)
+  lat         String?    @db.VarChar(255)
+  lon         String?    @db.VarChar(255)
+  url         String?    @db.VarChar(255)
+  created_at  DateTime   @default(now()) @db.Timestamp(0)
+  updated_at  DateTime   @default(now()) @db.Timestamp(0)
+  divisions   divisions  @relation(fields: [division_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "districts_division_id_foreign")
+  upazilas    upazilas[]
+
+  @@index([division_id], map: "districts_division_id_foreign")
+}
+
+model divisions {
+  id         BigInt      @id @default(autoincrement()) @db.UnsignedBigInt
+  name       String      @db.VarChar(25)
+  bn_name    String      @db.VarChar(25)
+  url        String      @db.VarChar(50)
+  created_at DateTime    @default(now()) @db.Timestamp(0)
+  updated_at DateTime    @default(now()) @db.Timestamp(0)
+  districts  districts[]
+}
+
+model docx_studios {
+  id           BigInt     @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id BigInt     @db.UnsignedBigInt
+  title        String     @db.VarChar(255)
+  file_name    String     @db.VarChar(255)
+  file_path    String     @db.VarChar(255)
+  created_at   DateTime?  @db.Timestamp(0)
+  updated_at   DateTime?  @db.Timestamp(0)
+  institutes   institutes @relation(fields: [institute_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "docx_studios_institute_id_foreign")
+
+  @@index([institute_id], map: "docx_studios_institute_id_foreign")
+}
+
+model ebooks {
+  id         BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  seshon_id  BigInt   @db.UnsignedBigInt
+  room_id    BigInt   @db.UnsignedBigInt
+  subject_id BigInt   @db.UnsignedBigInt
+  file_path  String   @db.VarChar(255)
+  pre_pages  Int
+  created_at DateTime @default(now()) @db.Timestamp(0)
+  updated_at DateTime @default(now()) @db.Timestamp(0)
+  rooms      rooms    @relation(fields: [room_id], references: [id], onUpdate: Restrict, map: "ebooks_room_id_foreign")
+  seshons    seshons  @relation(fields: [seshon_id], references: [id], onUpdate: Restrict, map: "ebooks_seshon_id_foreign")
+  subjects   subjects @relation(fields: [subject_id], references: [id], onUpdate: Restrict, map: "ebooks_subject_id_foreign")
+
+  @@index([room_id], map: "ebooks_room_id_foreign")
+  @@index([seshon_id], map: "ebooks_seshon_id_foreign")
+  @@index([subject_id], map: "ebooks_subject_id_foreign")
+}
+
+model exams {
+  id                  BigInt                @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id        BigInt                @db.UnsignedBigInt
+  name                String                @db.VarChar(255)
+  created_at          DateTime              @default(now()) @db.Timestamp(0)
+  updated_at          DateTime              @default(now()) @db.Timestamp(0)
+  institutes          institutes            @relation(fields: [institute_id], references: [id], onUpdate: Restrict, map: "exams_institute_id_foreign")
+  result_publications result_publications[]
+  results             results[]
+
+  @@index([institute_id], map: "exams_institute_id_foreign")
+}
+
+model failed_jobs {
+  id         BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  uuid       String   @unique(map: "failed_jobs_uuid_unique") @db.VarChar(255)
+  connection String   @db.Text
+  queue      String   @db.Text
+  payload    String   @db.LongText
+  exception  String   @db.LongText
+  failed_at  DateTime @default(now()) @db.Timestamp(0)
+}
+
+model file_categories {
+  id             BigInt           @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id   Int
+  name           String           @db.VarChar(255)
+  slug           String           @unique(map: "file_categories_slug_unique") @db.VarChar(255)
+  created_at     DateTime         @default(now()) @db.Timestamp(0)
+  updated_at     DateTime         @default(now()) @db.Timestamp(0)
+  uploaded_files uploaded_files[]
+}
+
+model genders {
+  id         BigInt     @id @default(autoincrement()) @db.UnsignedBigInt
+  name       String     @db.VarChar(255)
+  created_at DateTime   @default(now()) @db.Timestamp(0)
+  updated_at DateTime   @default(now()) @db.Timestamp(0)
+  students   students[]
+  teachers   teachers[]
+  users      users[]
+}
+
+model groups {
+  id                  BigInt                @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id        BigInt                @db.UnsignedBigInt
+  name                String                @db.VarChar(255)
+  created_at          DateTime              @default(now()) @db.Timestamp(0)
+  updated_at          DateTime              @default(now()) @db.Timestamp(0)
+  academic_maps       academic_maps[]
+  admissions          admissions[]
+  institutes          institutes            @relation(fields: [institute_id], references: [id], onUpdate: Restrict, map: "groups_institute_id_foreign")
+  invoices            invoices[]
+  results             results[]
+  room_seshon_subject room_seshon_subject[]
+
+  @@index([institute_id], map: "groups_institute_id_foreign")
+}
+
+model guardians {
+  id            BigInt      @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id  BigInt      @db.UnsignedBigInt
+  student_id    BigInt      @db.UnsignedBigInt
+  occupation_id BigInt      @db.UnsignedBigInt
+  name          String      @db.VarChar(255)
+  relation      String      @db.VarChar(255)
+  nid           String?     @db.VarChar(255)
+  dob           DateTime?   @db.Date
+  address       String?     @db.VarChar(255)
+  phone         String?     @db.VarChar(255)
+  created_at    DateTime    @default(now()) @db.Timestamp(0)
+  updated_at    DateTime    @default(now()) @db.Timestamp(0)
+  institutes    institutes  @relation(fields: [institute_id], references: [id], onUpdate: Restrict, map: "guardians_institute_id_foreign")
+  occupations   occupations @relation(fields: [occupation_id], references: [id], onUpdate: Restrict, map: "guardians_occupation_id_foreign")
+  students      students    @relation(fields: [student_id], references: [id], onUpdate: Restrict, map: "guardians_student_id_foreign")
+
+  @@index([institute_id], map: "guardians_institute_id_foreign")
+  @@index([occupation_id], map: "guardians_occupation_id_foreign")
+  @@index([student_id], map: "guardians_student_id_foreign")
+}
+
+model institute_menus {
+  id            BigInt     @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id  BigInt     @db.UnsignedBigInt
+  menu_id       BigInt     @db.UnsignedBigInt
+  icon          String?    @db.VarChar(255)
+  color         String?    @db.VarChar(255)
+  order         Int        @default(0)
+  is_active     Boolean    @default(true)
+  is_permission Boolean    @default(true)
+  created_at    DateTime   @default(now()) @db.Timestamp(0)
+  updated_at    DateTime   @default(now()) @db.Timestamp(0)
+  institutes    institutes @relation(fields: [institute_id], references: [id], onUpdate: Restrict, map: "institute_menus_institute_id_foreign")
+  menus         menus      @relation(fields: [menu_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "institute_menus_menu_id_foreign")
+
+  @@index([institute_id], map: "institute_menus_institute_id_foreign")
+  @@index([menu_id], map: "institute_menus_menu_id_foreign")
+}
+
+model institutes {
+  id                                  BigInt                                @id @default(autoincrement()) @db.UnsignedBigInt
+  subdomain                           String                                @db.VarChar(255)
+  domain                              String?                               @db.VarChar(255)
+  name                                String                                @db.VarChar(255)
+  address                             String                                @db.VarChar(255)
+  phone                               String                                @db.VarChar(255)
+  phone_alt                           String?                               @db.VarChar(255)
+  email                               String?                               @unique(map: "institutes_email_unique") @db.VarChar(255)
+  logo                                String?                               @db.VarChar(255)
+  valid_till                          String                                @db.VarChar(255)
+  active_layout                       Int                                   @default(1)
+  status                              String                                @db.VarChar(255)
+  type                                institutes_type
+  created_at                          DateTime                              @default(now()) @db.Timestamp(0)
+  updated_at                          DateTime                              @default(now()) @db.Timestamp(0)
+  academic_maps                       academic_maps[]
+  addresses                           addresses[]
+  admissions                          admissions[]
+  api_keys                            api_keys[]
+  attendances                         attendances[]
+  chrome_extension_auto_fill_mappings chrome_extension_auto_fill_mappings[]
+  docx_studios                        docx_studios[]
+  exams                               exams[]
+  groups                              groups[]
+  guardians                           guardians[]
+  institute_menus                     institute_menus[]
+  invoices                            invoices[]
+  notice_files                        notice_files[]
+  notices                             notices[]
+  payment_gateway_configs             payment_gateway_configs[]
+  photo_galleries                     photo_galleries[]
+  previous_schools                    previous_schools[]
+  previous_schools_results            previous_schools_results[]
+  results                             results[]
+  roles                               roles[]
+  room_seshon_subject                 room_seshon_subject[]
+  room_shift                          room_shift[]
+  rooms                               rooms[]
+  routines                            routines[]
+  sections                            sections[]
+  seshons                             seshons[]
+  shifts                              shifts[]
+  slideshows                          slideshows[]
+  student_fathers                     student_fathers[]
+  student_mothers                     student_mothers[]
+  students                            students[]
+  subjects                            subjects[]
+  teachers                            teachers[]
+  teachers_qualifications             teachers_qualifications[]
+  transactions                        transactions[]
+  users                               users[]
+  video_galleries                     video_galleries[]
+  web_shares                          web_shares[]
+
+  @@unique([subdomain, domain], map: "institutes_subdomain_domain_unique")
+}
+
+model invoices {
+  id           BigInt     @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id BigInt     @db.UnsignedBigInt
+  shift_id     BigInt     @db.UnsignedBigInt
+  seshon_id    BigInt     @db.UnsignedBigInt
+  room_id      BigInt     @db.UnsignedBigInt
+  group_id     BigInt     @db.UnsignedBigInt
+  section_id   BigInt     @db.UnsignedBigInt
+  title        String     @db.VarChar(255)
+  description  String?    @db.Text
+  amount       Decimal    @db.Decimal(12, 2)
+  due_date     DateTime?  @db.Date
+  late_fee     Decimal    @default(0.00) @db.Decimal(10, 2)
+  created_by   BigInt     @db.UnsignedBigInt
+  created_at   DateTime   @default(now()) @db.Timestamp(0)
+  updated_at   DateTime   @default(now()) @db.Timestamp(0)
+  users        users      @relation(fields: [created_by], references: [id], onUpdate: Restrict, map: "invoices_created_by_foreign")
+  groups       groups     @relation(fields: [group_id], references: [id], onUpdate: Restrict, map: "invoices_group_id_foreign")
+  institutes   institutes @relation(fields: [institute_id], references: [id], onUpdate: Restrict, map: "invoices_institute_id_foreign")
+  rooms        rooms      @relation(fields: [room_id], references: [id], onUpdate: Restrict, map: "invoices_room_id_foreign")
+  sections     sections   @relation(fields: [section_id], references: [id], onUpdate: Restrict, map: "invoices_section_id_foreign")
+  seshons      seshons    @relation(fields: [seshon_id], references: [id], onUpdate: Restrict, map: "invoices_seshon_id_foreign")
+  shifts       shifts     @relation(fields: [shift_id], references: [id], onUpdate: Restrict, map: "invoices_shift_id_foreign")
+  payments     payments[]
+
+  @@index([created_by], map: "invoices_created_by_foreign")
+  @@index([group_id], map: "invoices_group_id_foreign")
+  @@index([institute_id], map: "invoices_institute_id_foreign")
+  @@index([room_id], map: "invoices_room_id_foreign")
+  @@index([section_id], map: "invoices_section_id_foreign")
+  @@index([seshon_id], map: "invoices_seshon_id_foreign")
+  @@index([shift_id], map: "invoices_shift_id_foreign")
+}
+
+model job_batches {
+  id             String  @id @db.VarChar(255)
+  name           String  @db.VarChar(255)
+  total_jobs     Int
+  pending_jobs   Int
+  failed_jobs    Int
+  failed_job_ids String  @db.LongText
+  options        String? @db.MediumText
+  cancelled_at   Int?
+  created_at     Int
+  finished_at    Int?
+}
+
+model jobs {
+  id           BigInt @id @default(autoincrement()) @db.UnsignedBigInt
+  queue        String @db.VarChar(255)
+  payload      String @db.LongText
+  attempts     Int    @db.UnsignedTinyInt
+  reserved_at  Int?   @db.UnsignedInt
+  available_at Int    @db.UnsignedInt
+  created_at   Int    @db.UnsignedInt
+
+  @@index([queue], map: "jobs_queue_index")
+}
+
+model main_users {
+  id         Int      @id @default(autoincrement())
+  email      String   @unique
+  phone      String   @unique
+  password   String
+  name       String
+  created_at DateTime @default(now())
+  updated_at DateTime
+}
+
+model marital_statuses {
+  id         BigInt     @id @default(autoincrement()) @db.UnsignedBigInt
+  name       String     @db.VarChar(255)
+  created_at DateTime   @default(now()) @db.Timestamp(0)
+  updated_at DateTime   @default(now()) @db.Timestamp(0)
+  students   students[]
+  teachers   teachers[]
+}
+
+model menus {
+  id              BigInt            @id @default(autoincrement()) @db.UnsignedBigInt
+  title           String            @db.VarChar(255)
+  url             String            @default("#") @db.VarChar(255)
+  icon            String?           @db.VarChar(255)
+  color           String?           @db.VarChar(255)
+  permission_name String            @db.VarChar(255)
+  order           Int               @default(0)
+  group_name      String            @default("navMain") @db.VarChar(255)
+  parent_id       BigInt?           @db.UnsignedBigInt
+  is_active       Boolean           @default(true)
+  created_at      DateTime          @default(now()) @db.Timestamp(0)
+  updated_at      DateTime          @default(now()) @db.Timestamp(0)
+  institute_menus institute_menus[]
+  menus           menus?            @relation("menusTomenus", fields: [parent_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "menus_parent_id_foreign")
+  other_menus     menus[]           @relation("menusTomenus")
+
+  @@index([parent_id], map: "menus_parent_id_foreign")
+}
+
+model migrations {
+  id        Int    @id @default(autoincrement()) @db.UnsignedInt
+  migration String @db.VarChar(255)
+  batch     Int
+}
+
+model model_has_permissions {
+  permission_id BigInt      @db.UnsignedBigInt
+  model_type    String      @db.VarChar(255)
+  model_id      BigInt      @db.UnsignedBigInt
+  institute_id  BigInt      @db.UnsignedBigInt
+  permissions   permissions @relation(fields: [permission_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "model_has_permissions_permission_id_foreign")
+
+  @@id([institute_id, permission_id, model_id, model_type])
+  @@index([model_id, model_type], map: "model_has_permissions_model_id_model_type_index")
+  @@index([permission_id], map: "model_has_permissions_permission_id_foreign")
+  @@index([institute_id], map: "model_has_permissions_team_foreign_key_index")
+}
+
+model model_has_roles {
+  role_id      BigInt  @db.UnsignedBigInt
+  model_type   String  @db.VarChar(255)
+  model_id     BigInt  @db.UnsignedBigInt
+  institute_id BigInt? @db.UnsignedBigInt
+  roles        roles   @relation(fields: [role_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "model_has_roles_role_id_foreign")
+
+  @@id([role_id, model_id, model_type])
+  @@index([model_id, model_type], map: "model_has_roles_model_id_model_type_index")
+  @@index([institute_id], map: "model_has_roles_team_foreign_key_index")
+}
+
+model notice_files {
+  id           BigInt     @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id BigInt     @db.UnsignedBigInt
+  notice_id    BigInt     @db.UnsignedBigInt
+  file_name    String     @db.VarChar(255)
+  file_path    String     @db.VarChar(255)
+  created_at   DateTime   @default(now()) @db.Timestamp(0)
+  updated_at   DateTime   @default(now()) @db.Timestamp(0)
+  institutes   institutes @relation(fields: [institute_id], references: [id], onUpdate: Restrict, map: "notice_files_institute_id_foreign")
+  notices      notices    @relation(fields: [notice_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "notice_files_notice_id_foreign")
+
+  @@index([institute_id], map: "notice_files_institute_id_foreign")
+  @@index([notice_id], map: "notice_files_notice_id_foreign")
+}
+
+model notices {
+  id           BigInt         @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id BigInt         @db.UnsignedBigInt
+  title        String         @db.VarChar(255)
+  description  String?        @db.Text
+  is_active    Boolean        @default(true)
+  created_at   DateTime       @default(now()) @db.Timestamp(0)
+  updated_at   DateTime       @default(now()) @db.Timestamp(0)
+  notice_files notice_files[]
+  institutes   institutes     @relation(fields: [institute_id], references: [id], onUpdate: Restrict, map: "notices_institute_id_foreign")
+
+  @@index([institute_id], map: "notices_institute_id_foreign")
+}
+
+model occupations {
+  id              BigInt            @id @default(autoincrement()) @db.UnsignedBigInt
+  name            String            @db.VarChar(255)
+  created_at      DateTime          @default(now()) @db.Timestamp(0)
+  updated_at      DateTime          @default(now()) @db.Timestamp(0)
+  guardians       guardians[]
+  student_fathers student_fathers[]
+  student_mothers student_mothers[]
+}
+
+model omr_results {
+  id                 BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  student_id         BigInt    @db.UnsignedBigInt
+  exam_id            Int
+  set_code           String?   @db.VarChar(255)
+  total_marks        Decimal   @default(0.00) @db.Decimal(5, 2)
+  answers_json       String?   @db.LongText
+  scanned_image_path String?   @db.VarChar(255)
+  created_at         DateTime? @db.Timestamp(0)
+  updated_at         DateTime? @db.Timestamp(0)
+  students           students  @relation(fields: [student_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "omr_results_student_id_foreign")
+
+  @@index([exam_id], map: "omr_results_exam_id_index")
+  @@index([student_id], map: "omr_results_student_id_foreign")
+}
+
+model packages {
+  id         BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  name       String   @db.VarChar(255)
+  created_at DateTime @default(now()) @db.Timestamp(0)
+  updated_at DateTime @default(now()) @db.Timestamp(0)
+}
+
+model password_reset_tokens {
+  email      String    @id @db.VarChar(255)
+  token      String    @db.VarChar(255)
+  created_at DateTime? @db.Timestamp(0)
+}
+
+model payment_gateway_configs {
+  id           BigInt     @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id BigInt     @db.UnsignedBigInt
+  gateway_name String     @db.VarChar(255)
+  app_key      String     @db.VarChar(255)
+  secret_key   String     @db.Text
+  username     String?    @db.VarChar(255)
+  password     String?    @db.VarChar(255)
+  is_active    Boolean    @default(true)
+  is_sandbox   Boolean    @default(true)
+  created_at   DateTime   @default(now()) @db.Timestamp(0)
+  updated_at   DateTime   @default(now()) @db.Timestamp(0)
+  institutes   institutes @relation(fields: [institute_id], references: [id], onUpdate: Restrict, map: "payment_gateway_configs_institute_id_foreign")
+
+  @@index([institute_id], map: "payment_gateway_configs_institute_id_foreign")
+}
+
+model payments {
+  id             BigInt          @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id   BigInt
+  student_id     BigInt          @db.UnsignedBigInt
+  admission_id   BigInt          @db.UnsignedBigInt
+  invoice_id     BigInt          @db.UnsignedBigInt
+  invoice_no     String          @unique(map: "payments_invoice_no_unique") @db.VarChar(255)
+  paid_amount    Decimal         @db.Decimal(10, 2)
+  payment_date   DateTime        @db.Date
+  payment_method String          @db.VarChar(255)
+  transaction_id String?         @db.VarChar(255)
+  status         payments_status @default(unpaid)
+  note           String?         @db.Text
+  created_by     BigInt          @db.UnsignedBigInt
+  created_at     DateTime        @default(now()) @db.Timestamp(0)
+  updated_at     DateTime        @default(now()) @db.Timestamp(0)
+  admissions     admissions      @relation(fields: [admission_id], references: [id], onUpdate: Restrict, map: "payments_admission_id_foreign")
+  users          users           @relation(fields: [created_by], references: [id], onUpdate: Restrict, map: "payments_created_by_foreign")
+  invoices       invoices        @relation(fields: [invoice_id], references: [id], onUpdate: Restrict, map: "payments_invoice_id_foreign")
+  students       students        @relation(fields: [student_id], references: [id], onUpdate: Restrict, map: "payments_student_id_foreign")
+
+  @@index([admission_id], map: "payments_admission_id_foreign")
+  @@index([created_by], map: "payments_created_by_foreign")
+  @@index([invoice_id], map: "payments_invoice_id_foreign")
+  @@index([student_id], map: "payments_student_id_foreign")
+}
+
+model permissions {
+  id                    BigInt                  @id @default(autoincrement()) @db.UnsignedBigInt
+  name                  String                  @db.VarChar(255)
+  guard_name            String                  @db.VarChar(255)
+  created_at            DateTime                @default(now()) @db.Timestamp(0)
+  updated_at            DateTime                @default(now()) @db.Timestamp(0)
+  model_has_permissions model_has_permissions[]
+  role_has_permissions  role_has_permissions[]
+
+  @@unique([name, guard_name], map: "permissions_name_guard_name_unique")
+}
+
+model personal_access_tokens {
+  id             BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  tokenable_type String    @db.VarChar(255)
+  tokenable_id   BigInt    @db.UnsignedBigInt
+  name           String    @db.Text
+  token          String    @unique(map: "personal_access_tokens_token_unique") @db.VarChar(64)
+  abilities      String?   @db.Text
+  last_used_at   DateTime? @db.Timestamp(0)
+  expires_at     DateTime? @db.Timestamp(0)
+  created_at     DateTime  @default(now()) @db.Timestamp(0)
+  updated_at     DateTime  @default(now()) @db.Timestamp(0)
+
+  @@index([expires_at], map: "personal_access_tokens_expires_at_index")
+  @@index([tokenable_type, tokenable_id], map: "personal_access_tokens_tokenable_type_tokenable_id_index")
+}
+
+model photo_galleries {
+  id           BigInt     @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id BigInt     @db.UnsignedBigInt
+  img          String     @db.VarChar(255)
+  created_at   DateTime   @default(now()) @db.Timestamp(0)
+  updated_at   DateTime   @default(now()) @db.Timestamp(0)
+  institutes   institutes @relation(fields: [institute_id], references: [id], onUpdate: Restrict, map: "photo_galleries_institute_id_foreign")
+
+  @@index([institute_id], map: "photo_galleries_institute_id_foreign")
+}
+
+model previous_schools {
+  id                       BigInt                     @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id             BigInt                     @db.UnsignedBigInt
+  student_id               BigInt                     @db.UnsignedBigInt
+  name                     String                     @db.VarChar(255)
+  address                  String?                    @db.VarChar(255)
+  created_at               DateTime                   @default(now()) @db.Timestamp(0)
+  updated_at               DateTime                   @default(now()) @db.Timestamp(0)
+  institutes               institutes                 @relation(fields: [institute_id], references: [id], onUpdate: Restrict, map: "previous_schools_institute_id_foreign")
+  students                 students                   @relation(fields: [student_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "previous_schools_student_id_foreign")
+  previous_schools_results previous_schools_results[]
+
+  @@index([institute_id], map: "previous_schools_institute_id_foreign")
+  @@index([student_id], map: "previous_schools_student_id_foreign")
+}
+
+model previous_schools_results {
+  id                 BigInt           @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id       BigInt           @db.UnsignedBigInt
+  previous_school_id BigInt           @db.UnsignedBigInt
+  name               String           @db.VarChar(255)
+  roll               String?          @db.VarChar(255)
+  reg                String?          @db.VarChar(255)
+  result             String?          @db.VarChar(255)
+  passed_year        Int?             @db.Year
+  created_at         DateTime         @default(now()) @db.Timestamp(0)
+  updated_at         DateTime         @default(now()) @db.Timestamp(0)
+  institutes         institutes       @relation(fields: [institute_id], references: [id], onUpdate: Restrict, map: "previous_schools_results_institute_id_foreign")
+  previous_schools   previous_schools @relation(fields: [previous_school_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "previous_schools_results_previous_school_id_foreign")
+
+  @@index([institute_id], map: "previous_schools_results_institute_id_foreign")
+  @@index([previous_school_id], map: "previous_schools_results_previous_school_id_foreign")
+}
+
+model print_queues {
+  id          BigInt              @id @default(autoincrement()) @db.UnsignedBigInt
+  file_name   String              @db.VarChar(255)
+  file_path   String              @db.VarChar(255)
+  sender_name String              @db.VarChar(255)
+  status      print_queues_status @default(pending)
+  created_at  DateTime            @default(now()) @db.Timestamp(0)
+  updated_at  DateTime            @default(now()) @db.Timestamp(0)
+}
+
+model religions {
+  id         BigInt     @id @default(autoincrement()) @db.UnsignedBigInt
+  name       String     @db.VarChar(255)
+  created_at DateTime   @default(now()) @db.Timestamp(0)
+  updated_at DateTime   @default(now()) @db.Timestamp(0)
+  students   students[]
+  teachers   teachers[]
+}
+
+model result_gradings {
+  id           BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  grading_type String   @default("S1") @db.VarChar(255)
+  scale_type   Int
+  lg           String   @db.VarChar(255)
+  gp           Decimal  @db.Decimal(3, 2)
+  min_percent  Decimal  @db.Decimal(5, 2)
+  max_percent  Decimal  @db.Decimal(5, 2)
+  created_at   DateTime @default(now()) @db.Timestamp(0)
+  updated_at   DateTime @default(now()) @db.Timestamp(0)
+}
+
+model result_publications {
+  id           BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  exam_id      BigInt    @db.UnsignedBigInt
+  room_id      BigInt    @db.UnsignedBigInt
+  passed_year  Int
+  is_published Boolean   @default(false)
+  published_at DateTime? @db.Timestamp(0)
+  created_at   DateTime  @default(now()) @db.Timestamp(0)
+  updated_at   DateTime  @default(now()) @db.Timestamp(0)
+  exams        exams     @relation(fields: [exam_id], references: [id], onUpdate: Restrict, map: "result_publications_exam_id_foreign")
+  rooms        rooms     @relation(fields: [room_id], references: [id], onUpdate: Restrict, map: "result_publications_room_id_foreign")
+
+  @@index([exam_id], map: "result_publications_exam_id_foreign")
+  @@index([room_id], map: "result_publications_room_id_foreign")
+}
+
+model result_scales {
+  id         BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  seshon_id  BigInt   @db.UnsignedBigInt
+  room_id    BigInt   @db.UnsignedBigInt
+  scale      Int
+  created_at DateTime @default(now()) @db.Timestamp(0)
+  updated_at DateTime @default(now()) @db.Timestamp(0)
+  rooms      rooms    @relation(fields: [room_id], references: [id], onUpdate: Restrict, map: "result_scales_room_id_foreign")
+  seshons    seshons  @relation(fields: [seshon_id], references: [id], onUpdate: Restrict, map: "result_scales_seshon_id_foreign")
+
+  @@unique([seshon_id, room_id], map: "room_session")
+  @@index([room_id], map: "result_scales_room_id_foreign")
+}
+
+model results {
+  id                     BigInt              @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id           BigInt              @db.UnsignedBigInt
+  room_seshon_subject_id BigInt              @db.UnsignedBigInt
+  student_id             BigInt
+  admission_id           BigInt              @db.UnsignedBigInt
+  seshon_id              BigInt              @db.UnsignedBigInt
+  room_id                BigInt              @db.UnsignedBigInt
+  group_id               BigInt              @db.UnsignedBigInt
+  subject_id             BigInt              @db.UnsignedBigInt
+  exam_id                BigInt              @db.UnsignedBigInt
+  passed_year            Int
+  written                Decimal?            @db.Decimal(5, 2)
+  mcq                    Decimal?            @db.Decimal(5, 2)
+  practical              Decimal?            @db.Decimal(5, 2)
+  total_mark             Decimal?            @db.Decimal(5, 2)
+  gp                     Decimal             @default(0.00) @db.Decimal(3, 2)
+  lg                     String              @default("F") @db.VarChar(5)
+  is_absent              Boolean             @default(false)
+  version                Int                 @default(1)
+  created_at             DateTime            @default(now()) @db.Timestamp(0)
+  updated_at             DateTime            @default(now()) @db.Timestamp(0)
+  admissions             admissions          @relation(fields: [admission_id], references: [id], onUpdate: Restrict, map: "results_admission_id_foreign")
+  exams                  exams               @relation(fields: [exam_id], references: [id], onUpdate: Restrict, map: "results_exam_id_foreign")
+  groups                 groups              @relation(fields: [group_id], references: [id], onUpdate: Restrict, map: "results_group_id_foreign")
+  institutes             institutes          @relation(fields: [institute_id], references: [id], onUpdate: Restrict, map: "results_institute_id_foreign")
+  rooms                  rooms               @relation(fields: [room_id], references: [id], onUpdate: Restrict, map: "results_room_id_foreign")
+  room_seshon_subject    room_seshon_subject @relation(fields: [room_seshon_subject_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "results_room_seshon_subject_id_foreign")
+  seshons                seshons             @relation(fields: [seshon_id], references: [id], onUpdate: Restrict, map: "results_seshon_id_foreign")
+  subjects               subjects            @relation(fields: [subject_id], references: [id], onUpdate: Restrict, map: "results_subject_id_foreign")
+
+  @@unique([institute_id, admission_id, subject_id, exam_id, passed_year], map: "results_unique_row")
+  @@index([admission_id], map: "results_admission_id_foreign")
+  @@index([exam_id], map: "results_exam_id_foreign")
+  @@index([group_id], map: "results_group_id_foreign")
+  @@index([room_id], map: "results_room_id_foreign")
+  @@index([room_seshon_subject_id], map: "results_room_seshon_subject_id_foreign")
+  @@index([seshon_id], map: "results_seshon_id_foreign")
+  @@index([subject_id], map: "results_subject_id_foreign")
+}
+
+model role_default_permissions {
+  id              BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  role_name       String   @db.VarChar(255)
+  permission_name String   @db.VarChar(255)
+  created_at      DateTime @default(now()) @db.Timestamp(0)
+  updated_at      DateTime @default(now()) @db.Timestamp(0)
+
+  @@unique([role_name, permission_name], map: "role_permission_unique")
+}
+
+model role_has_permissions {
+  permission_id BigInt      @db.UnsignedBigInt
+  role_id       BigInt      @db.UnsignedBigInt
+  permissions   permissions @relation(fields: [permission_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "role_has_permissions_permission_id_foreign")
+  roles         roles       @relation(fields: [role_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "role_has_permissions_role_id_foreign")
+
+  @@id([permission_id, role_id])
+  @@index([role_id], map: "role_has_permissions_role_id_foreign")
+}
+
+model roles {
+  id                   BigInt                 @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id         BigInt?                @db.UnsignedBigInt
+  name                 String                 @db.VarChar(255)
+  guard_name           String                 @db.VarChar(255)
+  created_at           DateTime?              @db.Timestamp(0)
+  updated_at           DateTime?              @db.Timestamp(0)
+  model_has_roles      model_has_roles[]
+  role_has_permissions role_has_permissions[]
+  institutes           institutes?            @relation(fields: [institute_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "roles_institute_id_foreign")
+
+  @@unique([institute_id, name, guard_name], map: "roles_team_name_guard_unique")
+  @@index([institute_id], map: "roles_team_foreign_key_index")
+}
+
+model room_seshon_subject {
+  id           BigInt     @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id BigInt     @db.UnsignedBigInt
+  seshon_id    BigInt     @db.UnsignedBigInt
+  room_id      BigInt     @db.UnsignedBigInt
+  group_id     BigInt     @db.UnsignedBigInt
+  subject_id   BigInt     @db.UnsignedBigInt
+  written      Int        @default(0)
+  mcq          Int        @default(0)
+  practical    Int        @default(0)
+  sort_order   Int
+  is_optional  Int        @default(0)
+  full_marks   Int?
+  version      Int        @default(1)
+  created_at   DateTime   @default(now()) @db.Timestamp(0)
+  updated_at   DateTime   @default(now()) @db.Timestamp(0)
+  results      results[]
+  groups       groups     @relation(fields: [group_id], references: [id], onUpdate: Restrict, map: "room_seshon_subject_group_id_foreign")
+  institutes   institutes @relation(fields: [institute_id], references: [id], onUpdate: Restrict, map: "room_seshon_subject_institute_id_foreign")
+  rooms        rooms      @relation(fields: [room_id], references: [id], onUpdate: Restrict, map: "room_seshon_subject_room_id_foreign")
+  seshons      seshons    @relation(fields: [seshon_id], references: [id], onUpdate: Restrict, map: "room_seshon_subject_seshon_id_foreign")
+  subjects     subjects   @relation(fields: [subject_id], references: [id], onUpdate: Restrict, map: "room_seshon_subject_subject_id_foreign")
+
+  @@unique([institute_id, seshon_id, room_id, group_id, subject_id, version], map: "subject_config_unique")
+  @@index([group_id], map: "room_seshon_subject_group_id_foreign")
+  @@index([room_id], map: "room_seshon_subject_room_id_foreign")
+  @@index([seshon_id], map: "room_seshon_subject_seshon_id_foreign")
+  @@index([subject_id], map: "room_seshon_subject_subject_id_foreign")
+}
+
+model room_shift {
+  id           BigInt     @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id BigInt     @db.UnsignedBigInt
+  shift_id     BigInt     @db.UnsignedBigInt
+  room_id      BigInt     @db.UnsignedBigInt
+  created_at   DateTime   @default(now()) @db.Timestamp(0)
+  updated_at   DateTime   @default(now()) @db.Timestamp(0)
+  institutes   institutes @relation(fields: [institute_id], references: [id], onUpdate: Restrict, map: "room_shift_institute_id_foreign")
+  rooms        rooms      @relation(fields: [room_id], references: [id], onUpdate: Restrict, map: "room_shift_room_id_foreign")
+  shifts       shifts     @relation(fields: [shift_id], references: [id], onUpdate: Restrict, map: "room_shift_shift_id_foreign")
+
+  @@unique([shift_id, room_id], map: "room_shift_unique")
+  @@index([institute_id], map: "room_shift_institute_id_foreign")
+  @@index([room_id], map: "room_shift_room_id_foreign")
+}
+
+model rooms {
+  id                  BigInt                @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id        BigInt                @db.UnsignedBigInt
+  name                String                @db.VarChar(255)
+  code                Int?
+  grading_type        String                @default("S1") @db.VarChar(255)
+  created_at          DateTime              @default(now()) @db.Timestamp(0)
+  updated_at          DateTime              @default(now()) @db.Timestamp(0)
+  academic_maps       academic_maps[]
+  admissions          admissions[]
+  ebooks              ebooks[]
+  invoices            invoices[]
+  result_publications result_publications[]
+  result_scales       result_scales[]
+  results             results[]
+  room_seshon_subject room_seshon_subject[]
+  room_shift          room_shift[]
+  institutes          institutes            @relation(fields: [institute_id], references: [id], onUpdate: Restrict, map: "rooms_institute_id_foreign")
+  routines            routines[]
+
+  @@index([institute_id], map: "rooms_institute_id_foreign")
+}
+
+model routines {
+  id           BigInt     @id @default(autoincrement()) @db.UnsignedBigInt
+  day          String     @db.VarChar(255)
+  time_slot_id BigInt     @db.UnsignedBigInt
+  subject_id   BigInt     @db.UnsignedBigInt
+  teacher_id   BigInt     @db.UnsignedBigInt
+  institute_id BigInt     @db.UnsignedBigInt
+  room_id      BigInt     @db.UnsignedBigInt
+  section_id   BigInt?    @db.UnsignedBigInt
+  created_at   DateTime   @default(now()) @db.Timestamp(0)
+  updated_at   DateTime   @default(now()) @db.Timestamp(0)
+  institutes   institutes @relation(fields: [institute_id], references: [id], onUpdate: Restrict, map: "routines_institute_id_foreign")
+  rooms        rooms      @relation(fields: [room_id], references: [id], onUpdate: Restrict, map: "routines_room_id_foreign")
+  sections     sections?  @relation(fields: [section_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "routines_section_id_foreign")
+  subjects     subjects   @relation(fields: [subject_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "routines_subject_id_foreign")
+  teachers     teachers   @relation(fields: [teacher_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "routines_teacher_id_foreign")
+  time_slots   time_slots @relation(fields: [time_slot_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "routines_time_slot_id_foreign")
+
+  @@index([institute_id], map: "routines_institute_id_foreign")
+  @@index([room_id], map: "routines_room_id_foreign")
+  @@index([section_id], map: "routines_section_id_foreign")
+  @@index([subject_id], map: "routines_subject_id_foreign")
+  @@index([teacher_id], map: "routines_teacher_id_foreign")
+  @@index([time_slot_id], map: "routines_time_slot_id_foreign")
+}
+
+model sections {
+  id            BigInt          @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id  BigInt          @db.UnsignedBigInt
+  name          String          @db.VarChar(255)
+  created_at    DateTime        @default(now()) @db.Timestamp(0)
+  updated_at    DateTime        @default(now()) @db.Timestamp(0)
+  academic_maps academic_maps[]
+  admissions    admissions[]
+  invoices      invoices[]
+  routines      routines[]
+  institutes    institutes      @relation(fields: [institute_id], references: [id], onUpdate: Restrict, map: "sections_institute_id_foreign")
+
+  @@index([institute_id], map: "sections_institute_id_foreign")
+}
+
+model seshons {
+  id                  BigInt                @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id        BigInt                @db.UnsignedBigInt
+  name                String                @db.VarChar(255)
+  is_default          Boolean               @default(false)
+  created_at          DateTime              @default(now()) @db.Timestamp(0)
+  updated_at          DateTime              @default(now()) @db.Timestamp(0)
+  academic_maps       academic_maps[]
+  admissions          admissions[]
+  ebooks              ebooks[]
+  invoices            invoices[]
+  result_scales       result_scales[]
+  results             results[]
+  room_seshon_subject room_seshon_subject[]
+  institutes          institutes            @relation(fields: [institute_id], references: [id], onUpdate: Restrict, map: "seshons_institute_id_foreign")
+
+  @@index([institute_id], map: "seshons_institute_id_foreign")
+}
+
+model sessions {
+  id            String  @id @db.VarChar(255)
+  user_id       BigInt? @db.UnsignedBigInt
+  ip_address    String? @db.VarChar(45)
+  user_agent    String? @db.Text
+  payload       String  @db.LongText
+  last_activity Int
+
+  @@index([last_activity], map: "sessions_last_activity_index")
+  @@index([user_id], map: "sessions_user_id_index")
+}
+
+model shifts {
+  id            BigInt          @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id  BigInt          @db.UnsignedBigInt
+  name          String          @db.VarChar(255)
+  created_at    DateTime        @default(now()) @db.Timestamp(0)
+  updated_at    DateTime        @default(now()) @db.Timestamp(0)
+  academic_maps academic_maps[]
+  admissions    admissions[]
+  invoices      invoices[]
+  room_shift    room_shift[]
+  institutes    institutes      @relation(fields: [institute_id], references: [id], onUpdate: Restrict, map: "shifts_institute_id_foreign")
+
+  @@index([institute_id], map: "shifts_institute_id_foreign")
+}
+
+model slideshows {
+  id           BigInt     @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id BigInt     @db.UnsignedBigInt
+  img          String     @db.VarChar(255)
+  sequence     Int
+  created_at   DateTime   @default(now()) @db.Timestamp(0)
+  updated_at   DateTime   @default(now()) @db.Timestamp(0)
+  institutes   institutes @relation(fields: [institute_id], references: [id], onUpdate: Restrict, map: "slideshows_institute_id_foreign")
+
+  @@index([institute_id], map: "slideshows_institute_id_foreign")
+}
+
+model student_fathers {
+  id            BigInt       @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id  BigInt       @db.UnsignedBigInt
+  student_id    BigInt       @db.UnsignedBigInt
+  occupation_id BigInt?      @db.UnsignedBigInt
+  name          String       @db.VarChar(255)
+  name_bangla   String       @db.VarChar(255)
+  brn           String?      @db.VarChar(255)
+  nid           String?      @db.VarChar(255)
+  dob           DateTime?    @db.Date
+  phone         String?      @db.VarChar(255)
+  phone_alt     String?      @db.VarChar(255)
+  death_year    Int?         @db.Year
+  created_at    DateTime     @default(now()) @db.Timestamp(0)
+  updated_at    DateTime     @default(now()) @db.Timestamp(0)
+  institutes    institutes   @relation(fields: [institute_id], references: [id], onUpdate: Restrict, map: "student_fathers_institute_id_foreign")
+  occupations   occupations? @relation(fields: [occupation_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "student_fathers_occupation_id_foreign")
+  students      students     @relation(fields: [student_id], references: [id], onUpdate: Restrict, map: "student_fathers_student_id_foreign")
+
+  @@index([institute_id], map: "student_fathers_institute_id_foreign")
+  @@index([occupation_id], map: "student_fathers_occupation_id_foreign")
+  @@index([student_id], map: "student_fathers_student_id_foreign")
+}
+
+model student_mothers {
+  id            BigInt       @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id  BigInt       @db.UnsignedBigInt
+  student_id    BigInt       @db.UnsignedBigInt
+  occupation_id BigInt?      @db.UnsignedBigInt
+  name          String       @db.VarChar(255)
+  name_bangla   String       @db.VarChar(255)
+  brn           String?      @db.VarChar(255)
+  nid           String?      @db.VarChar(255)
+  dob           DateTime?    @db.Date
+  phone         String?      @db.VarChar(255)
+  phone_alt     String?      @db.VarChar(255)
+  death_year    Int?         @db.Year
+  created_at    DateTime     @default(now()) @db.Timestamp(0)
+  updated_at    DateTime     @default(now()) @db.Timestamp(0)
+  institutes    institutes   @relation(fields: [institute_id], references: [id], onUpdate: Restrict, map: "student_mothers_institute_id_foreign")
+  occupations   occupations? @relation(fields: [occupation_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "student_mothers_occupation_id_foreign")
+  students      students     @relation(fields: [student_id], references: [id], onUpdate: Restrict, map: "student_mothers_student_id_foreign")
+
+  @@index([institute_id], map: "student_mothers_institute_id_foreign")
+  @@index([occupation_id], map: "student_mothers_occupation_id_foreign")
+  @@index([student_id], map: "student_mothers_student_id_foreign")
+}
+
+model students {
+  id                BigInt             @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id      BigInt             @db.UnsignedBigInt
+  gender_id         BigInt             @db.UnsignedBigInt
+  marital_status_id BigInt             @db.UnsignedBigInt
+  blood_group_id    BigInt?            @db.UnsignedBigInt
+  religion_id       BigInt             @db.UnsignedBigInt
+  guardian_type     String?            @db.VarChar(255)
+  name              String             @db.VarChar(255)
+  name_bangla       String             @db.VarChar(255)
+  brn               String             @db.VarChar(255)
+  dob               DateTime           @db.Date
+  birth_place       String             @db.VarChar(255)
+  nationality       String?            @db.VarChar(255)
+  phone             String?            @db.VarChar(255)
+  email             String?            @db.VarChar(255)
+  photo             String?            @db.VarChar(255)
+  idn               BigInt
+  created_at        DateTime           @default(now()) @db.Timestamp(0)
+  updated_at        DateTime           @default(now()) @db.Timestamp(0)
+  admissions        admissions[]
+  attendances       attendances[]
+  guardians         guardians[]
+  omr_results       omr_results[]
+  payments          payments[]
+  previous_schools  previous_schools[]
+  student_fathers   student_fathers[]
+  student_mothers   student_mothers[]
+  blood_groups      blood_groups?      @relation(fields: [blood_group_id], references: [id], onUpdate: Restrict, map: "students_blood_group_id_foreign")
+  genders           genders            @relation(fields: [gender_id], references: [id], onUpdate: Restrict, map: "students_gender_id_foreign")
+  institutes        institutes         @relation(fields: [institute_id], references: [id], onUpdate: Restrict, map: "students_institute_id_foreign")
+  marital_statuses  marital_statuses   @relation(fields: [marital_status_id], references: [id], onUpdate: Restrict, map: "students_marital_status_id_foreign")
+  religions         religions          @relation(fields: [religion_id], references: [id], onUpdate: Restrict, map: "students_religion_id_foreign")
+  uploaded_files    uploaded_files[]
+
+  @@unique([institute_id, idn], map: "students_institute_id_idn_unique")
+  @@index([blood_group_id], map: "students_blood_group_id_foreign")
+  @@index([gender_id], map: "students_gender_id_foreign")
+  @@index([marital_status_id], map: "students_marital_status_id_foreign")
+  @@index([religion_id], map: "students_religion_id_foreign")
+}
+
+model subjects {
+  id                  BigInt                @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id        BigInt                @db.UnsignedBigInt
+  parent_id           BigInt?               @db.UnsignedBigInt
+  name                String                @db.VarChar(255)
+  short_name          String?               @db.VarChar(20)
+  code                String?               @db.VarChar(255)
+  type                String                @default("general") @db.VarChar(255)
+  created_at          DateTime              @default(now()) @db.Timestamp(0)
+  updated_at          DateTime              @default(now()) @db.Timestamp(0)
+  ebooks              ebooks[]
+  results             results[]
+  room_seshon_subject room_seshon_subject[]
+  routines            routines[]
+  institutes          institutes            @relation(fields: [institute_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "subjects_institute_id_foreign")
+  subjects            subjects?             @relation("subjectsTosubjects", fields: [parent_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "subjects_parent_id_foreign")
+  other_subjects      subjects[]            @relation("subjectsTosubjects")
+
+  @@unique([institute_id, code], map: "unique_subject_code")
+  @@index([parent_id], map: "subjects_parent_id_foreign")
+}
+
+model teachers {
+  id                BigInt           @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id      BigInt           @db.UnsignedBigInt
+  marital_status_id BigInt           @db.UnsignedBigInt
+  blood_group_id    BigInt           @db.UnsignedBigInt
+  religion_id       BigInt           @db.UnsignedBigInt
+  gender_id         BigInt           @db.UnsignedBigInt
+  designation       String           @db.VarChar(255)
+  name              String           @db.VarChar(255)
+  name_bangla       String?          @db.VarChar(255)
+  father_name       String           @db.VarChar(255)
+  mother_name       String           @db.VarChar(255)
+  brn               String?          @db.VarChar(255)
+  nid               String?          @db.VarChar(255)
+  dob               DateTime         @db.Date
+  joining_date      DateTime?        @db.Date
+  birth_place       String?          @db.VarChar(255)
+  nationality       String?          @db.VarChar(255)
+  phone             String?          @db.VarChar(255)
+  phone_alt         String?          @db.VarChar(255)
+  photo             String?          @db.VarChar(255)
+  created_at        DateTime         @default(now()) @db.Timestamp(0)
+  updated_at        DateTime         @default(now()) @db.Timestamp(0)
+  routines          routines[]
+  blood_groups      blood_groups     @relation(fields: [blood_group_id], references: [id], onUpdate: Restrict, map: "teachers_blood_group_id_foreign")
+  genders           genders          @relation(fields: [gender_id], references: [id], onUpdate: Restrict, map: "teachers_gender_id_foreign")
+  institutes        institutes       @relation(fields: [institute_id], references: [id], onUpdate: Restrict, map: "teachers_institute_id_foreign")
+  marital_statuses  marital_statuses @relation(fields: [marital_status_id], references: [id], onUpdate: Restrict, map: "teachers_marital_status_id_foreign")
+  religions         religions        @relation(fields: [religion_id], references: [id], onUpdate: Restrict, map: "teachers_religion_id_foreign")
+
+  @@index([blood_group_id], map: "teachers_blood_group_id_foreign")
+  @@index([gender_id], map: "teachers_gender_id_foreign")
+  @@index([institute_id], map: "teachers_institute_id_foreign")
+  @@index([marital_status_id], map: "teachers_marital_status_id_foreign")
+  @@index([religion_id], map: "teachers_religion_id_foreign")
+}
+
+model teachers_qualifications {
+  id            BigInt     @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id  BigInt     @db.UnsignedBigInt
+  exam_name     String     @db.VarChar(255)
+  group_subject String     @db.VarChar(255)
+  institute     String     @db.VarChar(255)
+  result        String     @db.VarChar(255)
+  passed_year   String     @db.VarChar(255)
+  duration      String     @db.VarChar(255)
+  created_at    DateTime   @default(now()) @db.Timestamp(0)
+  updated_at    DateTime   @default(now()) @db.Timestamp(0)
+  institutes    institutes @relation(fields: [institute_id], references: [id], onUpdate: Restrict, map: "teachers_qualifications_institute_id_foreign")
+
+  @@index([institute_id], map: "teachers_qualifications_institute_id_foreign")
+}
+
+model time_slots {
+  id         BigInt     @id @default(autoincrement()) @db.UnsignedBigInt
+  name       String     @db.VarChar(255)
+  start_time DateTime   @db.Time(0)
+  end_time   DateTime   @db.Time(0)
+  is_break   Boolean    @default(false)
+  position   Int        @default(1)
+  created_at DateTime   @default(now()) @db.Timestamp(0)
+  updated_at DateTime   @default(now()) @db.Timestamp(0)
+  routines   routines[]
+}
+
+model transactions {
+  id             BigInt     @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id   BigInt     @db.UnsignedBigInt
+  user_id        BigInt     @db.UnsignedBigInt
+  gateway        String     @db.VarChar(255)
+  transaction_id String     @unique(map: "transactions_transaction_id_unique") @db.VarChar(255)
+  amount         Decimal    @db.Decimal(12, 2)
+  status         String     @default("pending") @db.VarChar(255)
+  meta           String?    @db.LongText
+  created_at     DateTime   @default(now()) @db.Timestamp(0)
+  updated_at     DateTime   @default(now()) @db.Timestamp(0)
+  institutes     institutes @relation(fields: [institute_id], references: [id], onUpdate: Restrict, map: "transactions_institute_id_foreign")
+  users          users      @relation(fields: [user_id], references: [id], onUpdate: Restrict, map: "transactions_user_id_foreign")
+
+  @@index([institute_id], map: "transactions_institute_id_foreign")
+  @@index([user_id], map: "transactions_user_id_foreign")
+}
+
+model unions {
+  id         BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  upazila_id BigInt   @db.UnsignedBigInt
+  name       String   @db.VarChar(255)
+  bn_name    String   @db.VarChar(255)
+  url        String?  @db.VarChar(255)
+  created_at DateTime @default(now()) @db.Timestamp(0)
+  updated_at DateTime @default(now()) @db.Timestamp(0)
+  upazilas   upazilas @relation(fields: [upazila_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "unions_upazila_id_foreign")
+
+  @@index([upazila_id], map: "unions_upazila_id_foreign")
+}
+
+model upazilas {
+  id          BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  district_id BigInt    @db.UnsignedBigInt
+  name        String    @db.VarChar(255)
+  bn_name     String    @db.VarChar(255)
+  url         String?   @db.VarChar(255)
+  created_at  DateTime  @default(now()) @db.Timestamp(0)
+  updated_at  DateTime  @default(now()) @db.Timestamp(0)
+  unions      unions[]
+  districts   districts @relation(fields: [district_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "upazilas_district_id_foreign")
+
+  @@index([district_id], map: "upazilas_district_id_foreign")
+}
+
+model uploaded_files {
+  id               BigInt          @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id     Int
+  student_id       BigInt          @db.UnsignedBigInt
+  file_category_id BigInt          @db.UnsignedBigInt
+  file_name        String          @db.VarChar(255)
+  file_path        String          @db.VarChar(255)
+  file_type        String          @db.VarChar(255)
+  file_size        BigInt          @db.UnsignedBigInt
+  deleted_at       DateTime?       @db.Timestamp(0)
+  created_at       DateTime        @default(now()) @db.Timestamp(0)
+  updated_at       DateTime        @default(now()) @db.Timestamp(0)
+  file_categories  file_categories @relation(fields: [file_category_id], references: [id], onUpdate: Restrict, map: "uploaded_files_file_category_id_foreign")
+  students         students        @relation(fields: [student_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "uploaded_files_student_id_foreign")
+
+  @@index([file_category_id], map: "uploaded_files_file_category_id_foreign")
+  @@index([student_id], map: "uploaded_files_student_id_foreign")
+}
+
+model users {
+  id                                             BigInt                                @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id                                   BigInt?                               @db.UnsignedBigInt
+  gender_id                                      BigInt?                               @db.UnsignedBigInt
+  name                                           String                                @db.VarChar(255)
+  email                                          String?                               @unique(map: "users_email_unique") @db.VarChar(255)
+  phone                                          String?                               @unique(map: "users_phone_unique") @db.VarChar(255)
+  password                                       String                                @db.VarChar(255)
+  email_verified_at                              DateTime?                             @db.Timestamp(0)
+  two_factor_secret                              String?                               @db.VarChar(255)
+  two_factor_recovery_codes                      String?                               @db.VarChar(255)
+  two_factor_confirmed_at                        String?                               @db.VarChar(255)
+  photo                                          String?                               @db.VarChar(255)
+  remember_token                                 String?                               @db.VarChar(100)
+  created_at                                     DateTime                              @default(now()) @db.Timestamp(0)
+  updated_at                                     DateTime                              @default(now()) @db.Timestamp(0)
+  chats                                          chats[]
+  chrome_extension_auto_fill_mappings            chrome_extension_auto_fill_mappings[]
+  conversations_conversations_receiver_idTousers conversations[]                       @relation("conversations_receiver_idTousers")
+  conversations_conversations_sender_idTousers   conversations[]                       @relation("conversations_sender_idTousers")
+  invoices                                       invoices[]
+  payments                                       payments[]
+  transactions                                   transactions[]
+  genders                                        genders?                              @relation(fields: [gender_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "users_gender_id_foreign")
+  institutes                                     institutes?                           @relation(fields: [institute_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "users_institute_id_foreign")
+
+  @@index([gender_id], map: "users_gender_id_foreign")
+  @@index([institute_id], map: "users_institute_id_foreign")
+}
+
+model video_galleries {
+  id           BigInt     @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id BigInt     @db.UnsignedBigInt
+  img          String     @db.VarChar(255)
+  link         String     @db.VarChar(255)
+  created_at   DateTime   @default(now()) @db.Timestamp(0)
+  updated_at   DateTime   @default(now()) @db.Timestamp(0)
+  institutes   institutes @relation(fields: [institute_id], references: [id], onUpdate: Restrict, map: "video_galleries_institute_id_foreign")
+
+  @@index([institute_id], map: "video_galleries_institute_id_foreign")
+}
+
+model web_shares {
+  id           BigInt     @id @default(autoincrement()) @db.UnsignedBigInt
+  institute_id BigInt     @db.UnsignedBigInt
+  name         String     @db.VarChar(255)
+  path         String     @db.VarChar(255)
+  size         String?    @db.VarChar(255)
+  type         String?    @db.VarChar(255)
+  created_at   DateTime   @default(now()) @db.Timestamp(0)
+  updated_at   DateTime   @default(now()) @db.Timestamp(0)
+  institutes   institutes @relation(fields: [institute_id], references: [id], onUpdate: Restrict, map: "web_shares_institute_id_foreign")
+
+  @@index([institute_id], map: "web_shares_institute_id_foreign")
+}
+
+enum chats_status {
+  sending
+  sent
+  delivered
+  seen
+}
+
+enum print_queues_status {
+  pending
+  downloaded
+}
+
+enum attendances_status {
+  present
+  absent
+  late
+  leave
+}
+
+enum payments_status {
+  paid
+  partial
+  unpaid
+}
+
+enum institutes_type {
+  school
+  college
+  madrasah
+}
