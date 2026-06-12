@@ -37,17 +37,17 @@ const data = {
       icon: Bot
     },
     {
-      title: "Institute",
+      title: "Institutes",
       url: "#",
       icon: Bot,
       items: [
         {
           title: "List",
-          url: "/institute/list",
+          url: "/dashboard/institutes",
         },
         {
           title: "Add New",
-          url: "/institute/add",
+          url: "/dashboard/institutes/add",
         }
       ],
     },
@@ -58,11 +58,11 @@ const data = {
       items: [
         {
           title: "List",
-          url: "/user/list",
+          url: "/dashboard/user",
         },
         {
           title: "Add New",
-          url: "/user/add",
+          url: "/dashboard/user/add",
         },
       ],
     },
@@ -77,7 +77,7 @@ const data = {
         },
         {
           title: "Institute",
-          url: "#",
+          url: "/dashboard/institute/settings",
         },
       ],
     },
